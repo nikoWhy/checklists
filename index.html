@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container Security Checklist</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--text:#1d1d1f;--muted:#5f6368;--line:#e3e3e0;--accent:#2563eb;--done:#16a34a;--code:#f1f1ee}
+  @media (prefers-color-scheme:dark){:root{--bg:#141415;--card:#1e1e20;--text:#ececec;--muted:#a1a1a6;--line:#333336;--accent:#60a5fa;--done:#4ade80;--code:#2a2a2d}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:28px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .progress{flex:1;min-width:180px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+  .progress div{height:100%;width:0;background:var(--done);transition:width .2s}
+  #summary{font-variant-numeric:tabular-nums;color:var(--muted);min-width:110px}
+  button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:18px;overflow:hidden}
+  h2{font-size:17px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+  .count{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+  ul{list-style:none;margin:0;padding:0}
+  li{border-top:1px solid var(--line)}
+  li:first-child{border-top:0}
+  label{display:flex;gap:12px;padding:12px 18px;cursor:pointer}
+  label:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  input{margin-top:4px;width:17px;height:17px;flex:none;accent-color:var(--done)}
+  .body{display:flex;flex-direction:column;gap:3px}
+  .ctl{font-weight:600}
+  .ver{color:var(--muted);font-size:14px}
+  .ver b{font-weight:600}
+  li.checked .ctl{text-decoration:line-through;color:var(--muted)}
+  code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+  .hide-done li.checked{display:none}
+  @media print{.bar button{display:none}.bar{position:static}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Container Security Checklist</h1>
+  <p class="sub">Based on <em>Container Security</em> by Liz Rice. Tick each control once it's in place.</p>
+  <div class="bar">
+    <div class="progress"><div id="fill"></div></div>
+    <span id="summary"></span>
+    <button id="toggle">Hide completed</button>
+    <button id="reset">Reset</button>
+    <button onclick="window.print()">Print</button>
+  </div>
+  <section><h2><span class="num">1</span>Image build &amp; supply chain<span class="count" data-sec="1"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c1" data-sec="1"><span class="body"><span class="ctl">Use minimal base images (distroless, scratch or slim) to cut the attack surface</span><span class="ver"><b>Verify:</b> Production image has no shell, package manager or unneeded tools; check image size and package count.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c2" data-sec="1"><span class="body"><span class="ctl">Use multi-stage builds so compilers, build tools and build-time secrets never reach the final image</span><span class="ver"><b>Verify:</b> Inspect layers with <code>docker history</code> or <code>dive</code>; no secrets in any layer, including ones deleted later.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c3" data-sec="1"><span class="body"><span class="ctl">Pin base and deployed images by digest rather than mutable tags such as <code>latest</code></span><span class="ver"><b>Verify:</b> Dockerfiles and manifests reference <code>image@sha256:…</code> digests.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c4" data-sec="1"><span class="body"><span class="ctl">Scan images for known vulnerabilities in CI and fail the build above an agreed severity</span><span class="ver"><b>Verify:</b> A scanner (e.g. Trivy, Grype) runs on every build with a defined threshold and exception process.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c5" data-sec="1"><span class="body"><span class="ctl">Rescan images in the registry and in production regularly, since new CVEs appear after build</span><span class="ver"><b>Verify:</b> Scheduled registry and runtime scans, with alerts routed to an owner.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c6" data-sec="1"><span class="body"><span class="ctl">Generate an SBOM for every image</span><span class="ver"><b>Verify:</b> An SBOM (SPDX or CycloneDX) is produced in CI and stored with or attached to the image.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c7" data-sec="1"><span class="body"><span class="ctl">Sign images and publish build provenance attestations</span><span class="ver"><b>Verify:</b> Images are signed (e.g. Cosign/Sigstore) with SLSA provenance attached, and signatures verify.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c8" data-sec="1"><span class="body"><span class="ctl">Restrict who can push to and pull from the image registry</span><span class="ver"><b>Verify:</b> Only CI identities can push to production repositories; registry access is audited.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">2</span>Deployment &amp; admission<span class="count" data-sec="2"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c9" data-sec="2"><span class="body"><span class="ctl">Use admission control so only signed, scanned images from approved registries run in production</span><span class="ver"><b>Verify:</b> A policy engine (e.g. Kyverno, OPA Gatekeeper, Sigstore policy-controller) rejects an unsigned test image.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c10" data-sec="2"><span class="body"><span class="ctl">Enforce a baseline security profile for every workload at admission</span><span class="ver"><b>Verify:</b> Pod Security Admission set to <code>restricted</code> (or equivalent policies) on production namespaces.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c11" data-sec="2"><span class="body"><span class="ctl">Treat running containers as immutable: change them by rebuilding and redeploying, never by patching in place</span><span class="ver"><b>Verify:</b> No package installs or config edits in running containers; <code>exec</code> into production is restricted and audited.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">3</span>Runtime configuration<span class="count" data-sec="3"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c12" data-sec="3"><span class="body"><span class="ctl">Run containers as a non-root user</span><span class="ver"><b>Verify:</b> <code>USER</code> set in the Dockerfile; <code>runAsNonRoot: true</code> and an explicit <code>runAsUser</code> in the pod spec.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c13" data-sec="3"><span class="body"><span class="ctl">Use user namespaces or rootless containers where supported, so root inside is not root on the host</span><span class="ver"><b>Verify:</b> <code>hostUsers: false</code> in Kubernetes, or rootless Docker/Podman.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c14" data-sec="3"><span class="body"><span class="ctl">Drop all Linux capabilities and add back only those the workload needs</span><span class="ver"><b>Verify:</b> <code>capabilities.drop: [ALL]</code>; every added capability is justified.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c15" data-sec="3"><span class="body"><span class="ctl">Never run privileged containers, and block privilege escalation</span><span class="ver"><b>Verify:</b> No <code>--privileged</code> or <code>privileged: true</code>; <code>allowPrivilegeEscalation: false</code> (<code>no-new-privileges</code>).</span></span></label></li>
+<li><label><input type="checkbox" data-id="c16" data-sec="3"><span class="body"><span class="ctl">Run with a read-only root filesystem</span><span class="ver"><b>Verify:</b> <code>readOnlyRootFilesystem: true</code>; writable paths are explicit <code>emptyDir</code> or tmpfs volumes.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c17" data-sec="3"><span class="body"><span class="ctl">Apply a seccomp profile</span><span class="ver"><b>Verify:</b> <code>RuntimeDefault</code> at minimum; a custom profile for sensitive workloads.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c18" data-sec="3"><span class="body"><span class="ctl">Apply an AppArmor or SELinux profile</span><span class="ver"><b>Verify:</b> A profile is set on the workload and enforced, not just in complain mode.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c19" data-sec="3"><span class="body"><span class="ctl">Set resource requests and limits</span><span class="ver"><b>Verify:</b> CPU and memory limits on every container; PID limits set to stop fork bombs.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">4</span>Host &amp; isolation<span class="count" data-sec="4"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c20" data-sec="4"><span class="body"><span class="ctl">Don&#x27;t share host namespaces</span><span class="ver"><b>Verify:</b> <code>hostPID</code>, <code>hostIPC</code> and <code>hostNetwork</code> are all <code>false</code>.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c21" data-sec="4"><span class="body"><span class="ctl">Avoid sensitive host mounts and never mount the container runtime socket</span><span class="ver"><b>Verify:</b> No <code>hostPath</code> mounts of <code>/</code>, <code>/etc</code>, <code>/proc</code>, <code>docker.sock</code> or <code>containerd.sock</code>.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c22" data-sec="4"><span class="body"><span class="ctl">Use stronger sandboxing for untrusted or multi-tenant workloads</span><span class="ver"><b>Verify:</b> gVisor, Kata Containers or Firecracker via a <code>RuntimeClass</code> where needed.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c23" data-sec="4"><span class="body"><span class="ctl">Keep hosts minimal and patched</span><span class="ver"><b>Verify:</b> Container-optimised host OS; kernel, runtime and orchestrator on supported, patched versions.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c24" data-sec="4"><span class="body"><span class="ctl">Check hosts and cluster against CIS benchmarks</span><span class="ver"><b>Verify:</b> <code>kube-bench</code> or <code>docker-bench-security</code> run regularly, with findings tracked.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">5</span>Network<span class="count" data-sec="5"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c25" data-sec="5"><span class="body"><span class="ctl">Restrict traffic with network policies, starting from default deny</span><span class="ver"><b>Verify:</b> Default-deny ingress and egress per namespace; only required flows are allowed.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c26" data-sec="5"><span class="body"><span class="ctl">Encrypt traffic between components</span><span class="ver"><b>Verify:</b> mTLS via a service mesh (e.g. Istio, Linkerd) or TLS in the application.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c27" data-sec="5"><span class="body"><span class="ctl">Don&#x27;t expose management interfaces</span><span class="ver"><b>Verify:</b> Kubernetes API, kubelet, etcd and Docker API are not publicly reachable and require authentication.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">6</span>Secrets &amp; access<span class="count" data-sec="6"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c28" data-sec="6"><span class="body"><span class="ctl">Pass secrets into containers as files on an in-memory (tmpfs) volume</span><span class="ver"><b>Verify:</b> Secrets are mounted as volumes, not passed as environment variables or baked into images.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c29" data-sec="6"><span class="body"><span class="ctl">Store secrets in a secrets manager and encrypt them at rest</span><span class="ver"><b>Verify:</b> Vault or a cloud secrets manager, or Kubernetes Secrets with encryption at rest; rotation in place.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c30" data-sec="6"><span class="body"><span class="ctl">Apply least privilege to workload identities and RBAC</span><span class="ver"><b>Verify:</b> Minimal RBAC per service account; <code>automountServiceAccountToken: false</code> where the API isn&#x27;t needed.</span></span></label></li>
+</ul></section>
+<section><h2><span class="num">7</span>Monitoring &amp; response<span class="count" data-sec="7"></span></h2><ul>
+<li><label><input type="checkbox" data-id="c31" data-sec="7"><span class="body"><span class="ctl">Monitor container runtime behaviour for anomalies</span><span class="ver"><b>Verify:</b> A runtime tool (e.g. Falco, Tetragon) alerts on unexpected processes, file access or network activity.</span></span></label></li>
+<li><label><input type="checkbox" data-id="c32" data-sec="7"><span class="body"><span class="ctl">Enable audit logging and centralise logs</span><span class="ver"><b>Verify:</b> Kubernetes API audit logs on; container and host logs shipped off the node.</span></span></label></li>
+</ul></section>
+</main>
+<script>
+(function(){
+  var KEY='container-security-checklist-v1', TOTAL=32;
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]'));
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function update(){
+    var done=0, per={};
+    boxes.forEach(function(b){
+      var s=b.dataset.sec; per[s]=per[s]||[0,0]; per[s][1]++;
+      if(b.checked){done++;per[s][0]++}
+      b.closest('li').classList.toggle('checked',b.checked);
+    });
+    document.querySelectorAll('.count').forEach(function(c){var p=per[c.dataset.sec];c.textContent=p[0]+' / '+p[1]});
+    document.getElementById('summary').textContent=done+' of '+TOTAL+' done';
+    document.getElementById('fill').style.width=(done/TOTAL*100)+'%';
+  }
+  boxes.forEach(function(b){
+    b.checked=!!state[b.dataset.id];
+    b.addEventListener('change',function(){state[b.dataset.id]=b.checked;save();update()});
+  });
+  document.getElementById('toggle').addEventListener('click',function(){
+    var on=document.body.classList.toggle('hide-done');
+    this.textContent=on?'Show completed':'Hide completed';
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    state={};save();boxes.forEach(function(b){b.checked=false});update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>
